@@ -124,8 +124,8 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
 
       {step === 'feedback' && <div className="decode__q">
         <p className={`verdict ${right ? 'verdict--ok' : 'verdict--fix'}`}>{right ? <Check size={18} aria-hidden="true" /> : <RotateCcw size={18} aria-hidden="true" />}
-          {right ? <>The word is <b>{pair.word}</b>. {rec.confidence === 'sure' ? 'You were sure, and you were right.' : 'You were right, even though you were not sure.'}</>
-            : <>The word is <b>{pair.word}</b>{said === 'neighbor' ? <>, not <b>{pair.neighbor}</b></> : null}. Look at the letters that change the sound.</>}</p>
+          <span className="verdict__msg">{right ? <>The word is <b>{pair.word}</b>. {rec.confidence === 'sure' ? 'You were sure, and you were right.' : 'You were right, even though you were not sure.'}</>
+            : <>The word is <b>{pair.word}</b>{said === 'neighbor' ? <>, not <b>{pair.neighbor}</b></> : null}. Look at the letters that change the sound.</>}</span></p>
         <SoundMap pair={pair} diff={diff} />
         <div className="decode__row">
           {canSpeak && <button type="button" className="btn btn--ghost" onClick={() => { speak(pair.word); setTimeout(() => speak(pair.neighbor), 1100); }}><Volume2 size={18} aria-hidden="true" />Hear both</button>}
@@ -142,7 +142,7 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
 
       {step === 'letters' && <div className="decode__q">
         {rec.meaning && <p className={`verdict ${rec.meaning === 'right' ? 'verdict--ok' : 'verdict--fix'}`}>{rec.meaning === 'right' ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
-          {rec.meaning === 'right' ? 'Yes, that is the sentence from the passage.' : <>The passage says “{sentences.real}”</>}</p>}
+          <span className="verdict__msg">{rec.meaning === 'right' ? 'Yes, that is the sentence from the passage.' : <>The passage says “{sentences.real}”</>}</span></p>}
         <p className="decode__ask"><Pointer size={19} aria-hidden="true" />Tap the letters in <b>{tapWord}</b> that make it a different word from <b>{tapOther ? pair.word : pair.neighbor}</b>.</p>
         <div className="taps" role="group" aria-label={`Letters of ${tapWord}`}>
           {[...tapWord].map((ch, i) => <button key={i} type="button" className="tap" aria-pressed={tapped.has(i)} onClick={() => toggle(i)}>{ch}</button>)}

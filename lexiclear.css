@@ -464,6 +464,7 @@ body.is-cold .compare .board, body.is-cold .compare__body, body.is-cold .rk-list
 .verdict--ok { background: var(--ok-wash); color: var(--ok-ink); }
 .verdict--fix { background: var(--letters-wash); color: var(--letters-ink); }
 .verdict b { font-weight: 700; }
+.verdict__msg { flex: 1 1 auto; min-width: 0; }
 .smap { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); animation: fade-up .35s var(--ease) both; }
 .smap__row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; }
 .smap__who { font: 600 15px/1.2 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
