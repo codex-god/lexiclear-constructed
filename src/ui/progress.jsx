@@ -4,7 +4,7 @@
 // cold-read time, how often the sound map was opened before answering, and the evidence state. Every number is
 // computed from rounds saved in this browser; there is no sample data.
 import React, { useMemo } from 'react';
-import { Gauge, Timer, Map as MapIcon, Pointer, BookOpenCheck, Download, Trash2, History, ListChecks, Scale, TrendingDown } from 'lucide-react';
+import { Gauge, Timer, Play, Map as MapIcon, Pointer, BookOpenCheck, Download, Trash2, History, ListChecks, Scale, TrendingDown } from 'lucide-react';
 import { pairState, isRight, STATE_LABEL } from './attempts.js';
 import { wpm, missedPct } from './reading.jsx';
 
@@ -79,7 +79,7 @@ export function Progress({ attempts, sessions, onClear }) {
   const reads = sessions.slice(-8).reverse();
   const heard = attempts.filter(a => a.heardBy === 'partner').length;
 
-  return <div className="progress__grid">
+  return <div className={`progress__grid${reads.length ? '' : ' progress__grid--stack'}`}>
     <section className="card progress__card progress__card--main" aria-labelledby="pg-title">
       <header className="card__head">
         <span className="tile tile--violet"><Gauge size={22} strokeWidth={2} aria-hidden="true" /></span>
@@ -138,7 +138,10 @@ export function Progress({ attempts, sessions, onClear }) {
         <thead><tr><th>Date</th><th>Passage</th><th className="num">wpm</th><th className="num">Missed</th></tr></thead>
         <tbody>{reads.map((s, i) => <tr key={`${s.at}-${i}`}><td>{new Date(s.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td><td className="log__src">{s.source}</td>
           <td className="num">{wpm(s)}</td><td className="num">{s.count} ({missedPct(s).toFixed(1)}%)</td></tr>)}</tbody>
-      </table> : <p className="progress__lede">Words per minute and the share of words missed, from the Timed read card. Saved in this browser only, after the timer is stopped and the missed words are counted.</p>}
+      </table> : <div className="progress__empty">
+        <p className="progress__lede">No timed reads yet. A timed read gives words per minute and the share of words missed on a whole passage, saved in this browser after the timer is stopped and the missed words are counted.</p>
+        <a className="btn btn--ghost" href="#timed"><Play size={18} aria-hidden="true" />Start a timed read</a>
+      </div>}
     </section>
   </div>;
 }
