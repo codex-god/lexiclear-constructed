@@ -6,7 +6,7 @@
 // 2. The Tailwind CLI compiles the utility classes used in index.html and src/ (input: styles/tailwind.css).
 // 3. app.bundle.css is the Tailwind output followed by any CSS the JavaScript imports.
 //
-// The page itself (index.html, lexiclear.css, antilag.js, relay.js, fonts/) is static and needs no build step.
+// The page itself (index.html, lexiclear.css, antilag.js, fonts/) is static and needs no build step.
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";

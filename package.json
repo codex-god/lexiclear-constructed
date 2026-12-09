@@ -2,7 +2,7 @@
   "name": "lexiclear",
   "version": "0.3.0",
   "private": true,
-  "description": "Finds the words in a passage that look alike but sound different, and shows the letters and sounds that change.",
+  "description": "A decoding practice reader: learners read lookalike words cold, say how sure they are before any help, and point to the letters that change the word.",
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs"
