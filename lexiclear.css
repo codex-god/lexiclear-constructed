@@ -553,6 +553,7 @@ body.is-cold .compare .board, body.is-cold .compare__body, body.is-cold .rk-list
 .calib__label { font: 600 14.5px/1.2 var(--sans); color: #cdc8f2; }
 .calib__num { font: 700 52px/1 var(--display); letter-spacing: -.03em; }
 .calib__num small { font: 600 18px/1 var(--sans); color: #cdc8f2; }
+.calib__num.is-provisional { opacity: .5; }
 .calib__note { font-size: 14.5px; line-height: 1.45; color: #e4e0ff; }
 .calib__bars { display: grid; gap: 12px; }
 .calib__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l b" "t t" "e e"; gap: 5px 10px; font-size: 14.5px; color: #e4e0ff; }

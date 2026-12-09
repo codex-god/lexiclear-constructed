@@ -8,6 +8,8 @@ import { Gauge, Timer, Map as MapIcon, Pointer, BookOpenCheck, Download, Trash2,
 import { pairState, isRight, STATE_LABEL } from './attempts.js';
 import { wpm, missedPct } from './reading.jsx';
 
+// Below this many rounds in either group, the gap is shown as provisional and not read as a finding.
+export const MIN_GROUP = 5;
 const pct = (n, d) => (d ? Math.round(100 * n / d) : null);
 const median = xs => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const secs = ms => (ms == null ? 'n/a' : `${(ms / 1000).toFixed(1)} s`);
@@ -62,6 +64,7 @@ const MEASURES = [
 
 export function Progress({ attempts, sessions, onClear }) {
   const cal = calibration(attempts);
+  const enough = Math.min(cal.sure, cal.unsure) >= MIN_GROUP;
   const pairs = useMemo(() => {
     const by = new Map();
     attempts.forEach(a => { if (!by.has(a.pair)) by.set(a.pair, []); by.get(a.pair).push(a); });
@@ -88,8 +91,8 @@ export function Progress({ attempts, sessions, onClear }) {
         <div className="calib">
           <div className="calib__main">
             <span className="calib__label">Calibration gap</span>
-            <span className="calib__num">{cal.gap == null ? '–' : `${cal.gap > 0 ? '+' : ''}${cal.gap}`}<small>{cal.gap == null ? '' : ' points'}</small></span>
-            <span className="calib__note">{cal.gap == null ? `Needs at least one Sure and one Not sure round. So far: ${cal.sure} Sure, ${cal.unsure} Not sure.` : cal.sureWrong + cal.unsureWrong === 0 ? 'No misreads yet in either group, so the gap has nothing to show yet.' : cal.gap > 0 ? 'Not sure reads go wrong more often than Sure reads: confidence is tracking accuracy.' : cal.gap < 0 ? 'Sure reads go wrong more often than Not sure reads: these are confident guesses, the ones a score would hide.' : 'Sure reads go wrong as often as Not sure reads: being sure is not yet a sign of being right.'}</span>
+            <span className={`calib__num${cal.gap != null && !enough ? ' is-provisional' : ''}`}>{cal.gap == null ? '–' : `${cal.gap > 0 ? '+' : ''}${cal.gap}`}<small>{cal.gap == null ? '' : ' points'}</small></span>
+            <span className="calib__note">{cal.gap == null ? `Needs at least one Sure and one Not sure round. So far: ${cal.sure} Sure, ${cal.unsure} Not sure.` : !enough ? `Too few rounds to say yet: ${cal.sure} Sure and ${cal.unsure} Not sure. The gap starts to mean something at about ${MIN_GROUP} rounds in each group; until then one round can swing it by many points.` : cal.sureWrong + cal.unsureWrong === 0 ? 'No misreads yet in either group, so the gap has nothing to show yet.' : cal.gap > 0 ? 'Not sure reads go wrong more often than Sure reads: confidence is tracking accuracy.' : cal.gap < 0 ? 'Sure reads go wrong more often than Not sure reads: these are confident guesses, the ones a score would hide.' : 'Sure reads go wrong as often as Not sure reads: being sure is not yet a sign of being right.'}</span>
           </div>
           <div className="calib__bars">
             <div className="calib__bar"><span>Sure, but read wrong</span><i style={{ '--v': (cal.s ?? 0) / 100 }} className="is-sure" /><b>{cal.s == null ? 'n/a' : `${cal.s}%`}</b><em>{cal.sureWrong} of {cal.sure}</em></div>
