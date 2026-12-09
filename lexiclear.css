@@ -442,6 +442,7 @@ body.is-meaning .passage-copy, body.is-meaning .compare .board, body.is-meaning 
 .card__sub b.t-letters { color: var(--letters-ink); }
 .decode__intro { display: grid; gap: 14px; }
 .decode__go { width: 100%; }
+.decode__listener { justify-self: start; }
 .cold { display: grid; gap: 16px; animation: fade-up .35s var(--ease) both; }
 .cold__word { margin: 0; padding: 30px 12px; border-radius: 18px; background: var(--night, #140f2e); background: linear-gradient(160deg, #1b1540, #120e2b); color: #fff; text-align: center;
   font: 600 clamp(40px, 7vw, 58px)/1 var(--sans); letter-spacing: .02em; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), var(--shadow-sm); overflow-wrap: anywhere; }

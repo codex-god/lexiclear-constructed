@@ -8,7 +8,7 @@
 //      lookalike swapped in. The learner picks the one that makes sense, then taps the letters that made the difference.
 // Everything runs in the browser. Every step is saved as process data.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScanText, Eye, Timer, ThumbsUp, CircleHelp, Map as MapIcon, Volume2, BookOpenCheck, Pointer, ArrowRight, Check, X, RotateCcw } from 'lucide-react';
+import { ScanText, Eye, Timer, Ear, ThumbsUp, CircleHelp, Map as MapIcon, Volume2, BookOpenCheck, Pointer, ArrowRight, Check, X, RotateCcw } from 'lucide-react';
 import { soundMap, differences, sentencePair, LABEL, short } from './soundmap.js';
 import { bare } from './align.js';
 
@@ -16,6 +16,10 @@ const speak = text => {
   try { const u = new SpeechSynthesisUtterance(text); u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* no speech here */ }
 };
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+// With a partner listening, a second person taps the word they heard, so the round does not rest on the reader's own
+// report. The setting is kept on this device.
+const LISTENER_KEY = 'lexiclear.listener.v1';
+const loadListener = () => { try { return localStorage.getItem(LISTENER_KEY) === '1'; } catch { return false; } };
 
 function MapRow({ who, chunks, tone }) {
   return <div className="smap__row">
@@ -49,6 +53,11 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
   const [mapOpen, setMapOpen] = useState(false);
   const [tapped, setTapped] = useState(() => new Set());
   const [saved, setSaved] = useState(null);
+  const [listener, setListener] = useState(loadListener);
+  const [order, setOrder] = useState(() => Math.random() < 0.5);
+  function toggleListener() {
+    setListener(on => { try { localStorage.setItem(LISTENER_KEY, on ? '0' : '1'); } catch { /* kept for this visit */ } return !on; });
+  }
   const shownAt = useRef(0);
   // While the read is cold, the rest of the page stops showing the answer: the Compare card, the ranked list and the
   // small lookalike labels over the passage are blurred until the learner has said what they read.
@@ -74,7 +83,7 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
   const target = tapOther ? diff.otherLetters : diff.letters;
   const options = sentences ? (flip ? [['swapped', sentences.swapped], ['real', sentences.real]] : [['real', sentences.real], ['swapped', sentences.swapped]]) : [];
 
-  function start() { shownAt.current = performance.now(); setRec({}); setTapped(new Set()); setMapOpen(false); setSaved(null); setStep('reading'); }
+  function start() { shownAt.current = performance.now(); setOrder(Math.random() < 0.5); setRec({ heardBy: listener ? 'partner' : 'self' }); setTapped(new Set()); setMapOpen(false); setSaved(null); setStep('reading'); }
   function readDone() { setRec(r => ({ ...r, readMs: Math.round(performance.now() - shownAt.current) })); setStep('confidence'); }
   function sure(v) { setRec(r => ({ ...r, confidence: v })); setStep('report'); }
   function report(said) {
@@ -100,6 +109,8 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
     <div className="decode__body" aria-live="polite">
       {step === 'ready' && <div className="decode__intro">
         <p className="practice__say"><Eye size={20} strokeWidth={2.2} aria-hidden="true" /><span>The word will show on its own, with no sentence around it. Read it aloud, then tap <b>I've read it</b>. Say how sure you are before you get any help.</span></p>
+        <button type="button" className="toggle decode__listener" aria-pressed={listener} onClick={toggleListener}><Ear size={18} strokeWidth={2} aria-hidden="true" />{listener ? 'A partner is listening' : 'Reading alone'}</button>
+        <p className="decode__fine">{listener ? 'After the read, the partner taps the word they heard. The reader does not choose.' : 'Turn on the partner switch when a teacher, parent or classmate can listen. Their answer is stronger evidence than the reader’s own.'}</p>
         <button type="button" className="btn btn--primary decode__go" onClick={start}><Timer size={18} strokeWidth={2.2} aria-hidden="true" />Show the word</button>
       </div>}
 
@@ -116,13 +127,13 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
       </div>}
 
       {step === 'report' && <div className="decode__q">
-        <p className="decode__ask">Which word did you say out loud?</p>
+        <p className="decode__ask">{rec.heardBy === 'partner' ? <><Ear size={19} aria-hidden="true" /><span>Partner: which word did you hear?</span></> : 'Which word did you say out loud?'}</p>
         <div className="decode__choices decode__choices--col">
-          <button type="button" className="choice" onClick={() => report('word')}>I said “{pair.word}”</button>
-          <button type="button" className="choice" onClick={() => report('neighbor')}>I said “{pair.neighbor}”</button>
-          <button type="button" className="choice" onClick={() => report('unsure')}>Something else, or I'm not sure</button>
+          {(order ? ['word', 'neighbor'] : ['neighbor', 'word']).map(id => <button key={id} type="button" className="choice" onClick={() => report(id)}>
+            {rec.heardBy === 'partner' ? 'I heard' : 'I said'} “{id === 'word' ? pair.word : pair.neighbor}”</button>)}
+          <button type="button" className="choice" onClick={() => report('unsure')}>{rec.heardBy === 'partner' ? "Something else, or I couldn't tell" : "Something else, or I'm not sure"}</button>
         </div>
-        <button type="button" className="linkbtn decode__help" aria-expanded={mapOpen} onClick={() => setMapOpen(o => !o)}><MapIcon size={16} aria-hidden="true" />{mapOpen ? 'Hide the sound map' : 'Check with the sound map first'}</button>
+        {rec.heardBy !== 'partner' && <button type="button" className="linkbtn decode__help" aria-expanded={mapOpen} onClick={() => setMapOpen(o => !o)}><MapIcon size={16} aria-hidden="true" />{mapOpen ? 'Hide the sound map' : 'Check with the sound map first'}</button>}
         {mapOpen && <SoundMap pair={pair} diff={diff} />}
       </div>}
 
@@ -159,6 +170,7 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
         <ul className="recap">
           <li><span>Cold read</span><b>{(saved.readMs / 1000).toFixed(1)} s</b></li>
           <li><span>Before help</span><b>{saved.confidence === 'sure' ? 'Sure' : 'Not sure'}</b></li>
+          <li><span>Checked by</span><b>{saved.heardBy === 'partner' ? 'a listening partner' : 'the reader'}</b></li>
           <li><span>Read as</span><b className={right ? 't-ok' : 't-letters'}>{said === 'word' ? pair.word : said === 'neighbor' ? pair.neighbor : 'not sure'}</b></li>
           <li><span>Sound map</span><b>{saved.mapBeforeAnswer ? 'used before answering' : 'not needed'}</b></li>
           {saved.meaning && <li><span>Meaning</span><b className={saved.meaning === 'right' ? 't-ok' : 't-letters'}>{saved.meaning}</b></li>}

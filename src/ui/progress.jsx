@@ -42,8 +42,8 @@ function download(name, rows) {
 }
 export function exportRounds(attempts) {
   download('lexiclear-decode-rounds.csv', [
-    ['time', 'visit', 'passage', 'word', 'lookalike', 'cold_read_ms', 'confidence_before_help', 'sound_map_before_answer', 'read_as', 'read_right', 'meaning_choice', 'letters_found', 'letters_tapped', 'state_after_round'],
-    ...attempts.map((a, i) => [new Date(a.at).toISOString(), a.visit, a.source, a.word, a.neighbor, a.readMs, a.confidence, a.mapBeforeAnswer ? 'yes' : 'no',
+    ['time', 'visit', 'passage', 'word', 'lookalike', 'cold_read_ms', 'confidence_before_help', 'sound_map_before_answer', 'read_as_reported_by', 'read_as', 'read_right', 'meaning_choice', 'letters_found', 'letters_tapped', 'state_after_round'],
+    ...attempts.map((a, i) => [new Date(a.at).toISOString(), a.visit, a.source, a.word, a.neighbor, a.readMs, a.confidence, a.mapBeforeAnswer ? 'yes' : 'no', a.heardBy === 'partner' ? 'partner' : 'self',
       a.said === 'word' ? a.word : a.said === 'neighbor' ? a.neighbor : 'not sure', isRight(a) ? 'yes' : 'no', a.meaning ?? '', a.letters ?? '', a.tapped ?? '',
       pairState(a.pair, attempts.slice(0, i + 1)).state])
   ]);
@@ -77,6 +77,7 @@ export function Progress({ attempts, sessions, onClear }) {
   const withMeaning = attempts.filter(a => a.meaning), meaningRight = withMeaning.filter(a => a.meaning === 'right').length;
   const secure = pairs.filter(p => p.st.state === 'secure').length;
   const reads = sessions.slice(-8).reverse();
+  const heard = attempts.filter(a => a.heardBy === 'partner').length;
 
   return <div className="progress__grid">
     <section className="card progress__card progress__card--main" aria-labelledby="pg-title">
@@ -119,7 +120,7 @@ export function Progress({ attempts, sessions, onClear }) {
             </tr>)}</tbody>
           </table>
         </div>
-        <p className="progress__fine"><TrendingDown size={16} aria-hidden="true" />{secure} {secure === 1 ? 'pair is' : 'pairs are'} Secure. A falling cold-read time on a pair that stays right is the sign a word is becoming automatic. Reads are self-reported, so treat these as a teacher's working notes, not a test score.</p>
+        <p className="progress__fine"><TrendingDown size={16} aria-hidden="true" />{secure} {secure === 1 ? 'pair is' : 'pairs are'} Secure. A falling cold-read time on a pair that stays right is the sign a word is becoming automatic. {heard === attempts.length ? 'Every round was marked by a listening partner.' : heard ? `${heard} of ${attempts.length} rounds were marked by a listening partner; the rest are self-reported.` : 'Every round so far is self-reported; turn on the partner switch in Decode it for stronger evidence.'} Treat these as a teacher's working notes, not a test score.</p>
       </>}
       <div className="progress__actions">
         <button type="button" className="btn btn--ghost" onClick={() => exportRounds(attempts)} disabled={!attempts.length}><Download size={18} aria-hidden="true" />Decode rounds, CSV</button>
