@@ -5,14 +5,14 @@ import { Check, BookOpenText, MoveHorizontal, AArrowDown, AArrowUp, Tags, ScanLi
 import { compute, getLookups, contentWords, DICTIONARY } from './engine.js';
 import texts from './example.json';
 import { Part } from './part_slot.jsx';
-import { savedPairs, storePractised } from './contrast_tools.jsx';
 import { Inspector } from './ui/inspector.jsx';
 import { PassageText, Ruler } from './ui/passage.jsx';
 import { ReadingLog, loadSessions, SESSION_KEY, wpm, missedPct } from './ui/reading.jsx';
 import { Kpis } from './ui/kpis.jsx';
 import { Ranked } from './ui/ranked.jsx';
 import { SourcePanel } from './ui/source.jsx';
-import { Practice } from './ui/practice.jsx';
+import { Decode } from './ui/decode.jsx';
+import { loadAttempts, storeAttempts, VISIT } from './ui/attempts.js';
 import { useShell, isNarrow, setMenu } from './ui/shell.js';
 import { letterEdits, perMillion } from './ui/align.js';
 import { TaprootTrace } from './parts/awm-ns-tree-root-trace/registry/core/tree-root-trace/component';
@@ -56,9 +56,9 @@ function Evidence({ pairs, sessions, practised }) {
         <tbody>{rows.map((s, i) => <tr key={`${s.at}-${i}`}><td>{new Date(s.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td><td className="log__src">{s.source}</td>
           <td className="num">{Math.floor(s.seconds / 60)}:{String(s.seconds % 60).padStart(2, '0')}</td><td className="num">{wpm(s)}</td><td className="num">{s.count} ({missedPct(s).toFixed(1)}%)</td></tr>)}</tbody>
       </table> : <p className="evidence__lede">A timed read is saved in this browser only, after you stop the timer and enter how many words were missed. Nothing is sent anywhere.</p>}
-      <h3 className="evidence__h3"><BadgeCheck size={20} strokeWidth={2.2} aria-hidden="true" />Practiced pairs</h3>
+      <h3 className="evidence__h3"><BadgeCheck size={20} strokeWidth={2.2} aria-hidden="true" />Pairs decoded</h3>
       {practised.length ? <ul className="chips">{practised.map(k => <li key={k} className="chip"><Check size={15} strokeWidth={2.6} aria-hidden="true" />{k}</li>)}</ul>
-        : <p className="evidence__lede" style={{ marginTop: 8 }}>Mark a pair as practiced on the Practice card and it is kept in this browser, so the next passage shows which lookalikes were already drilled.</p>}
+        : <p className="evidence__lede" style={{ marginTop: 8 }}>Decode a coral word and the pair is listed here, kept in this browser.</p>}
     </section>
   </div>;
 }
@@ -70,7 +70,8 @@ function App() {
   const [lexical, setLexical] = useState('local');
   const [fileError, setFileError] = useState('');
   const [tab, setTab] = useState('library');
-  const [practised, setPractised] = useState(() => new Set(savedPairs()));
+  const [attempts, setAttempts] = useState(loadAttempts);
+  const practised = new Set(attempts.map(a => a.pair));
   const [sessions, setSessions] = useState(loadSessions);
   const [prefs, setPrefs] = useState(() => ({ spacing: 'normal', size: 1, ruler: false, glosses: true, ...loadView() }));
   const version = useRef(0);
@@ -160,10 +161,10 @@ function App() {
 
   function select(word) { interacted.current = true; setSelected(word); }
   function step(d) { if (pairs.length) select(pairs[(pairIndex + d + pairs.length) % pairs.length].word); }
-  function commitPractised(key) {
-    const { list, saved } = storePractised(key);
-    setPractised(new Set(list));
-    return saved;
+  function saveAttempt(a) {
+    const next = [...attempts, { ...a, visit: VISIT, source: view.input.source }];
+    setAttempts(next);
+    return storeAttempts(next);
   }
   function saveSession(s) {
     const next = [...sessions, s];
@@ -246,7 +247,7 @@ function App() {
 
       <div className="work__side">
         <Inspector pair={pair} index={pairIndex} count={pairs.length} onStep={step} practised={pair ? practised.has(pairKeyOf(pair)) : false} />
-        <Practice pair={pair} practiceKey={pairKeyOf(pair)} done={pair ? practised.has(pairKeyOf(pair)) : false} onCommit={commitPractised} />
+        <Decode key={`${view.revision}:${pairKey}`} pair={pair} text={view.result.text} onSave={saveAttempt} onNext={() => step(1)} />
       </div>
       <ReadingLog key={view.revision} source={view.input.source} words={words} sessions={sessions} onSave={saveSession} />
     </div>

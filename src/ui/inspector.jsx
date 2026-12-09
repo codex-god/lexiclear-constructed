@@ -54,7 +54,7 @@ export function Inspector({ pair, index, count, onStep, practised }) {
     <span className="tile tile--brand"><GitCompareArrows size={22} strokeWidth={2} aria-hidden="true" /></span>
     <div className="card__titles">
       <h2 className="card__title">Compare</h2>
-      <p className="card__sub card__kicker">{pair ? <>Lookalike {index + 1} of {count}</> : 'No lookalike found'}{practised && <span className="badge badge--ok badge--sm"><CircleCheck size={15} strokeWidth={2.4} aria-hidden="true" />Practiced</span>}</p>
+      <p className="card__sub card__kicker">{pair ? <>Lookalike {index + 1} of {count}</> : 'No lookalike found'}{practised && <span className="badge badge--ok badge--sm"><CircleCheck size={15} strokeWidth={2.4} aria-hidden="true" />Tried</span>}</p>
     </div>
     {pair && <div className="card__nav">
       <button type="button" className="iconbtn" aria-label="Previous lookalike" onClick={() => onStep(-1)} disabled={count < 2}><ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" /></button>

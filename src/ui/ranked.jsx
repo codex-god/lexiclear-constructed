@@ -30,7 +30,7 @@ export function Ranked({ pairs, pair, practised, onSelect, keyOf }) {
               <span className="rank__bar rank__bar--sounds" aria-hidden="true"><i style={{ '--v': se / sw }} /></span>
               <span className="rank__num t-sounds">{se} of {sw} sounds</span>
             </span>
-            {done ? <span className="rank__done"><CircleCheck size={17} strokeWidth={2.4} aria-hidden="true" />Practiced</span> : <ChevronRight className="rank__go" size={20} strokeWidth={2.2} aria-hidden="true" />}
+            {done ? <span className="rank__done"><CircleCheck size={17} strokeWidth={2.4} aria-hidden="true" />Tried</span> : <ChevronRight className="rank__go" size={20} strokeWidth={2.2} aria-hidden="true" />}
           </button>
         </li>;
       })}

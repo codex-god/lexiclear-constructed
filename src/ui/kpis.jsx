@@ -1,5 +1,5 @@
 // The four numbers of this passage as metric cards. Every value is computed by the engine or is the reader's own:
-// words in the passage, words looked up with Datamuse, lookalikes found, and pairs practiced on this device.
+// words in the passage, words looked up with Datamuse, lookalikes found, and pairs decoded on this device.
 import React from 'react';
 import { WholeWord, SearchCheck, ScanEye, CircleCheckBig, LoaderCircle, TriangleAlert, Radio, BookA, ShieldCheck } from 'lucide-react';
 import { Part } from '../part_slot.jsx';
@@ -34,6 +34,6 @@ export function Kpis({ words, lookedUp, total, pairs, practised, lexical, title 
     <Kpi i={0} tone="brand" icon={WholeWord} label="Words" value={words} foot={<>in this passage</>} />
     <Kpi i={1} tone="sounds" icon={SearchCheck} label="Looked up" value={lookedUp} of={total || null} loading={lexical === 'loading'} foot={lookFoot} progress={total ? lookedUp / total : null} />
     <Kpi i={2} tone="letters" icon={ScanEye} label="Lookalikes" value={pairs} foot={<>marked in coral</>} />
-    <Kpi i={3} tone="ok" icon={CircleCheckBig} label="Practiced" value={practised} of={pairs} foot={<><ShieldCheck size={16} aria-hidden="true" />saved locally</>} progress={pairs ? practised / pairs : 0} />
+    <Kpi i={3} tone="ok" icon={CircleCheckBig} label="Decoded" value={practised} of={pairs} foot={<><ShieldCheck size={16} aria-hidden="true" />saved locally</>} progress={pairs ? practised / pairs : 0} />
   </Part>;
 }
