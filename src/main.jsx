@@ -1,21 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { Check, BookOpenText, MoveHorizontal, AArrowDown, AArrowUp, Tags, ScanLine, ExternalLink, MousePointerClick, Copyright, ListTree, History, BadgeCheck, Link2, FileText, WholeWord, ScanEye } from 'lucide-react';
-import { compute, getLookups, contentWords, DICTIONARY } from './engine.js';
+import { BookOpenText, MoveHorizontal, AArrowDown, AArrowUp, Tags, ScanLine, ExternalLink, MousePointerClick, Copyright, Link2, FileText, WholeWord, ScanEye } from 'lucide-react';
+import { compute, getLookups, contentWords } from './engine.js';
 import texts from './example.json';
 import { Part } from './part_slot.jsx';
 import { Inspector } from './ui/inspector.jsx';
 import { PassageText, Ruler } from './ui/passage.jsx';
-import { ReadingLog, loadSessions, SESSION_KEY, wpm, missedPct } from './ui/reading.jsx';
+import { ReadingLog, loadSessions, SESSION_KEY } from './ui/reading.jsx';
 import { Kpis } from './ui/kpis.jsx';
 import { Ranked } from './ui/ranked.jsx';
 import { SourcePanel } from './ui/source.jsx';
 import { Decode } from './ui/decode.jsx';
-import { loadAttempts, storeAttempts, VISIT, pairKeyOf, pairState, nextPair, STATE_LABEL } from './ui/attempts.js';
+import { Progress } from './ui/progress.jsx';
+import { loadAttempts, storeAttempts, ATTEMPT_KEY, VISIT, pairKeyOf, pairState, nextPair, STATE_LABEL } from './ui/attempts.js';
 import { useShell, isNarrow, setMenu } from './ui/shell.js';
-import { letterEdits, perMillion } from './ui/align.js';
-import { TaprootTrace } from './parts/awm-ns-tree-root-trace/registry/core/tree-root-trace/component';
 import { StatusIsland } from './parts/status-island/status-island';
 import { GlassLensSwitch } from './parts/awa-vitrine-glass-lens-switch/author/src/registry/buttons/glass-lens-switch/GlassLensSwitch';
 
@@ -25,41 +24,6 @@ const VIEW_KEY = 'lexiclear.view.v1';
 
 function loadView() {
   try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
-}
-
-function Evidence({ pairs, sessions, practised }) {
-  const key = pairs.map(pairKeyOf).join('|');
-  const nodes = pairs.map((p, i) => ({ id: `${p.word}:${p.neighbor}`, label: `${i + 1}. ${p.word} / ${p.neighbor}`, children: [
-    { id: `${p.word}-spelling`, label: `Spelling: ${p.edit.toLowerCase()} (${letterEdits(p)} ${letterEdits(p) === 1 ? 'edit' : 'edits'})` },
-    { id: `${p.word}-sounds`, label: `Sounds: ${p.delta} ${p.delta === 1 ? 'edit' : 'edits'}, ${p.phones[0].join(' ')} / ${p.phones[1].join(' ')}` },
-    { id: `${p.word}-frequency`, label: p.frequency == null ? 'Frequency: not returned for this pair' : `Frequency per million words: ${p.word} ${perMillion(p.targetFrequency) ?? 'n/a'}, ${p.neighbor} ${perMillion(p.frequency)} (Datamuse)` }
-  ] }));
-  const rows = sessions.slice(-8).reverse();
-  return <div className="evidence__grid">
-    <section className="card evidence__card" aria-labelledby="ev-tree">
-      <header className="card__head">
-        <span className="tile tile--violet"><ListTree size={22} strokeWidth={2} aria-hidden="true" /></span>
-        <div className="card__titles"><p className="kicker">Evidence</p><h2 id="ev-tree">Why each word was flagged</h2></div>
-      </header>
-      <p className="evidence__lede">Each pair with its spelling edit, its sounds in <a href={DICTIONARY}>CMU Pronouncing Dictionary</a> ARPABET compared without stress marks, and the corpus frequencies Datamuse returned. Expand a pair to read its evidence.</p>
-      {pairs.length > 0 ? <Part id="awm-ns-tree-root-trace" role="block" className="trace"><TaprootTrace key={key} label="Flagged pairs and their evidence" nodes={nodes} defaultExpandedIds={nodes.slice(0, 1).map(n => n.id)} /></Part>
-        : <p className="evidence__lede">No pair was flagged in the words checked.</p>}
-    </section>
-    <section className="card evidence__card" aria-labelledby="ev-log">
-      <header className="card__head">
-        <span className="tile tile--sounds"><History size={22} strokeWidth={2} aria-hidden="true" /></span>
-        <div className="card__titles"><p className="kicker">Timed reads</p><h2 id="ev-log">Saved on this device</h2></div>
-      </header>
-      {rows.length ? <table className="log">
-        <thead><tr><th>Date</th><th>Passage</th><th className="num">Time</th><th className="num">wpm</th><th className="num">Missed</th></tr></thead>
-        <tbody>{rows.map((s, i) => <tr key={`${s.at}-${i}`}><td>{new Date(s.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td><td className="log__src">{s.source}</td>
-          <td className="num">{Math.floor(s.seconds / 60)}:{String(s.seconds % 60).padStart(2, '0')}</td><td className="num">{wpm(s)}</td><td className="num">{s.count} ({missedPct(s).toFixed(1)}%)</td></tr>)}</tbody>
-      </table> : <p className="evidence__lede">A timed read is saved in this browser only, after you stop the timer and enter how many words were missed. Nothing is sent anywhere.</p>}
-      <h3 className="evidence__h3"><BadgeCheck size={20} strokeWidth={2.2} aria-hidden="true" />Secure pairs</h3>
-      {practised.length ? <ul className="chips">{practised.map(k => <li key={k} className="chip"><Check size={15} strokeWidth={2.6} aria-hidden="true" />{k}</li>)}</ul>
-        : <p className="evidence__lede" style={{ marginTop: 8 }}>A pair is listed here once it has two clean decode rounds that were not back to back: read right, marked Sure before any help, and the changing letters found.</p>}
-    </section>
-  </div>;
 }
 
 function App() {
@@ -166,6 +130,12 @@ function App() {
     setAttempts(next);
     return storeAttempts(next);
   }
+  function clearRecords() {
+    if (!window.confirm('Clear every decode round and timed read saved in this browser? This cannot be undone. Download the CSV files first to keep a copy.')) return;
+    setAttempts([]);
+    setSessions([]);
+    try { localStorage.removeItem(ATTEMPT_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* nothing was stored */ }
+  }
   function saveSession(s) {
     const next = [...sessions, s];
     setSessions(next);
@@ -191,7 +161,7 @@ function App() {
   const title = view.input.title || view.input.source;
   const statusSlot = document.getElementById('status-slot');
   const sourceSlot = document.getElementById('source-slot');
-  const evidenceSlot = document.getElementById('evidence');
+  const progressSlot = document.getElementById('progress');
 
   return <>
     {statusSlot && createPortal(<Part id="status-island" role="result display"><StatusIsland tasks={tasks} /></Part>, statusSlot)}
@@ -254,7 +224,7 @@ function App() {
       <ReadingLog key={view.revision} source={view.input.source} words={words} sessions={sessions} onSave={saveSession} />
     </div>
     <p className="sr-only" role="status">{lookupText}</p>
-    {evidenceSlot && createPortal(<Evidence pairs={pairs} sessions={sessions} practised={pairs.filter(p => states.get(pairKeyOf(p)).state === 'secure').map(pairKeyOf)} />, evidenceSlot)}
+    {progressSlot && createPortal(<Progress attempts={attempts} sessions={sessions} onClear={clearRecords} />, progressSlot)}
   </>;
 }
 
