@@ -54,6 +54,10 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
   // small lookalike labels over the passage are blurred until the learner has said what they read.
   const cold = step === 'reading' || step === 'confidence' || step === 'report';
   useEffect(() => { document.body.classList.toggle('is-cold', cold); return () => document.body.classList.remove('is-cold'); }, [cold]);
+  // During the meaning check the passage itself is hidden too, so the sentence has to be judged on sense, not found by
+  // matching it against the text on the left.
+  const hidePassage = step === 'meaning';
+  useEffect(() => { document.body.classList.toggle('is-meaning', hidePassage); return () => document.body.classList.remove('is-meaning'); }, [hidePassage]);
 
   const head = <header className="card__head">
     <span className="tile tile--ok"><ScanText size={22} strokeWidth={2} aria-hidden="true" /></span>
@@ -134,7 +138,8 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
       </div>}
 
       {step === 'meaning' && <div className="decode__q">
-        <p className="decode__ask"><BookOpenCheck size={19} aria-hidden="true" />Which sentence makes sense?</p>
+        <p className="decode__ask"><BookOpenCheck size={19} aria-hidden="true" /><span>Which sentence makes sense?</span></p>
+        <p className="decode__fine">The passage is hidden until you choose, so read both and decide by meaning.</p>
         <div className="decode__choices decode__choices--col">
           {options.map(([id, s]) => <button key={id} type="button" className="choice choice--sentence" onClick={() => meaning(id)}>{s}</button>)}
         </div>

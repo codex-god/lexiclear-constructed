@@ -295,6 +295,7 @@ button { font: inherit; color: inherit; }
 .passage-word.is-done .gloss { color: var(--ok-ink); }
 .passage-word.is-on .gloss, .passage-word.is-on.is-done .gloss { background: var(--ink); color: #fff; }
 body.is-cold .compare .board, body.is-cold .compare__body, body.is-cold .rk-list, body.is-cold .passage-word .gloss { filter: blur(9px); opacity: .55; pointer-events: none; transition: filter .3s, opacity .3s; }
+body.is-meaning .passage-copy, body.is-meaning .compare .board, body.is-meaning .compare__body, body.is-meaning .rk-list { filter: blur(10px); opacity: .5; pointer-events: none; user-select: none; transition: filter .3s, opacity .3s; }
 .cue-start { display: flex; align-items: center; gap: 9px; width: fit-content; max-width: var(--measure); margin: 0 auto 14px; padding: 8px 14px; border-radius: 999px; background: var(--letters-wash); color: var(--letters-ink); font: 600 16px/1.2 var(--sans); animation: pop-in .5s var(--spring) both; animation-delay: .9s; }
 .folio { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; max-width: var(--measure); margin: 22px auto 0; padding-top: 14px; border-top: 1px solid var(--line-2); font-size: 15px; line-height: 1.45; color: var(--muted); }
 .folio span { display: inline-flex; align-items: flex-start; gap: 8px; }
