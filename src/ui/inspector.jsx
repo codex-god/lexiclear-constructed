@@ -43,7 +43,7 @@ function Bar({ label, value, max }) {
   </div>;
 }
 
-export function Inspector({ pair, index, count, onStep, practised }) {
+export function Inspector({ pair, index, count, onStep, state }) {
   const letters = useMemo(() => (pair ? align([...pair.word], [...pair.neighbor]) : []), [pair]);
   const sounds = useMemo(() => (pair ? align(pair.phones[0], pair.phones[1], bare) : []), [pair]);
   // the board starts blank and flips to the first pair, then flips from pair to pair
@@ -54,7 +54,7 @@ export function Inspector({ pair, index, count, onStep, practised }) {
     <span className="tile tile--brand"><GitCompareArrows size={22} strokeWidth={2} aria-hidden="true" /></span>
     <div className="card__titles">
       <h2 className="card__title">Compare</h2>
-      <p className="card__sub card__kicker">{pair ? <>Lookalike {index + 1} of {count}</> : 'No lookalike found'}{practised && <span className="badge badge--ok badge--sm"><CircleCheck size={15} strokeWidth={2.4} aria-hidden="true" />Tried</span>}</p>
+      <p className="card__sub card__kicker">{pair ? <>Lookalike {index + 1} of {count}</> : 'No lookalike found'}{state === 'secure' && <span className="badge badge--ok badge--sm"><CircleCheck size={15} strokeWidth={2.4} aria-hidden="true" />Secure</span>}</p>
     </div>
     {pair && <div className="card__nav">
       <button type="button" className="iconbtn" aria-label="Previous lookalike" onClick={() => onStep(-1)} disabled={count < 2}><ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" /></button>

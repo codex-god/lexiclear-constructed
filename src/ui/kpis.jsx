@@ -1,5 +1,5 @@
 // The four numbers of this passage as metric cards. Every value is computed by the engine or is the reader's own:
-// words in the passage, words looked up with Datamuse, lookalikes found, and pairs decoded on this device.
+// words in the passage, words looked up with Datamuse, lookalikes found, and pairs secure by evidence (two clean, spaced decode rounds).
 import React from 'react';
 import { WholeWord, SearchCheck, ScanEye, CircleCheckBig, LoaderCircle, TriangleAlert, Radio, BookA, ShieldCheck } from 'lucide-react';
 import { Part } from '../part_slot.jsx';
@@ -22,7 +22,7 @@ function Kpi({ i, tone, icon: Icon, label, value, of, foot, loading, progress })
   </div>;
 }
 
-export function Kpis({ words, lookedUp, total, pairs, practised, lexical, title }) {
+export function Kpis({ words, lookedUp, total, pairs, secure, lexical, title }) {
   const lookFoot = {
     live: <><span className="pulse" aria-hidden="true" />Datamuse, live</>,
     partial: <><TriangleAlert size={16} aria-hidden="true" />Some words unchecked</>,
@@ -34,6 +34,6 @@ export function Kpis({ words, lookedUp, total, pairs, practised, lexical, title 
     <Kpi i={0} tone="brand" icon={WholeWord} label="Words" value={words} foot={<>in this passage</>} />
     <Kpi i={1} tone="sounds" icon={SearchCheck} label="Looked up" value={lookedUp} of={total || null} loading={lexical === 'loading'} foot={lookFoot} progress={total ? lookedUp / total : null} />
     <Kpi i={2} tone="letters" icon={ScanEye} label="Lookalikes" value={pairs} foot={<>marked in coral</>} />
-    <Kpi i={3} tone="ok" icon={CircleCheckBig} label="Decoded" value={practised} of={pairs} foot={<><ShieldCheck size={16} aria-hidden="true" />saved locally</>} progress={pairs ? practised / pairs : 0} />
+    <Kpi i={3} tone="ok" icon={CircleCheckBig} label="Secure" value={secure} of={pairs} foot={<><ShieldCheck size={16} aria-hidden="true" />by evidence, not ticks</>} progress={pairs ? secure / pairs : 0} />
   </Part>;
 }

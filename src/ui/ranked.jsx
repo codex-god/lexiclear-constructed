@@ -1,10 +1,13 @@
 // The flagged pairs in rank order. Each row shows how much of the spelling changes (coral) next to how much of the
 // sound changes (blue): a short coral bar over a long blue one is a word that looks close and sounds far.
 import React from 'react';
-import { ListOrdered, ArrowRight, ChevronRight, CircleCheck } from 'lucide-react';
+import { ListOrdered, ArrowRight, ShieldCheck, Sprout, Sparkle } from 'lucide-react';
 import { letterEdits } from './align.js';
 
-export function Ranked({ pairs, pair, practised, onSelect, keyOf }) {
+const ICON = { new: Sparkle, learning: Sprout, secure: ShieldCheck };
+const LABEL = { new: 'New', learning: 'Learning', secure: 'Secure' };
+
+export function Ranked({ pairs, pair, states, onSelect, keyOf }) {
   return <section className="card ranked" id="ranked" aria-labelledby="ranked-title">
     <header className="card__head">
       <span className="tile tile--letters"><ListOrdered size={22} strokeWidth={2} aria-hidden="true" /></span>
@@ -17,7 +20,9 @@ export function Ranked({ pairs, pair, practised, onSelect, keyOf }) {
     {pairs.length ? <ol className="rk-list">
       {pairs.map((p, i) => {
         const on = p === pair;
-        const done = practised.has(keyOf(p));
+        const st = states.get(keyOf(p))?.state || 'new';
+        const done = st === 'secure';
+        const Icon = ICON[st];
         const le = letterEdits(p), lw = Math.max(p.word.length, p.neighbor.length);
         const se = p.delta, sw = Math.max(p.phones[0].length, p.phones[1].length);
         return <li key={keyOf(p)} style={{ '--r': i }}>
@@ -30,7 +35,7 @@ export function Ranked({ pairs, pair, practised, onSelect, keyOf }) {
               <span className="rank__bar rank__bar--sounds" aria-hidden="true"><i style={{ '--v': se / sw }} /></span>
               <span className="rank__num t-sounds">{se} of {sw} sounds</span>
             </span>
-            {done ? <span className="rank__done"><CircleCheck size={17} strokeWidth={2.4} aria-hidden="true" />Tried</span> : <ChevronRight className="rank__go" size={20} strokeWidth={2.2} aria-hidden="true" />}
+            <span className={`state state--${st}`}><Icon size={16} strokeWidth={2.4} aria-hidden="true" />{LABEL[st]}</span>
           </button>
         </li>;
       })}

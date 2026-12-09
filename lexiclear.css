@@ -327,6 +327,11 @@ button { font: inherit; color: inherit; }
 .rank__go { color: var(--faint); transition: transform .3s var(--spring), color .2s; }
 .rank:hover .rank__go, .rank.is-on .rank__go { transform: translateX(3px); color: var(--brand); }
 .rank.is-done .rank__w { color: var(--muted); }
+.state { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; font: 600 14px/1 var(--sans); white-space: nowrap; }
+.state--new { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.state--learning { background: var(--amber-wash); color: #a35d00; }
+.state--secure { background: var(--ok-wash); color: var(--ok-ink); }
+.passage-word.is-learning:not(.is-on)::after { background: #f0a43e; }
 
 /* ---------------------------------------------------------------- timed read */
 .timer { --delay: 340ms; }

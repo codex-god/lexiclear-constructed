@@ -12,7 +12,7 @@ import { Kpis } from './ui/kpis.jsx';
 import { Ranked } from './ui/ranked.jsx';
 import { SourcePanel } from './ui/source.jsx';
 import { Decode } from './ui/decode.jsx';
-import { loadAttempts, storeAttempts, VISIT } from './ui/attempts.js';
+import { loadAttempts, storeAttempts, VISIT, pairKeyOf, pairState, nextPair, STATE_LABEL } from './ui/attempts.js';
 import { useShell, isNarrow, setMenu } from './ui/shell.js';
 import { letterEdits, perMillion } from './ui/align.js';
 import { TaprootTrace } from './parts/awm-ns-tree-root-trace/registry/core/tree-root-trace/component';
@@ -22,7 +22,6 @@ import { GlassLensSwitch } from './parts/awa-vitrine-glass-lens-switch/author/sr
 const SPACING = [{ id: 'normal', label: 'Normal' }, { id: 'wide', label: 'Wide' }, { id: 'wider', label: 'Wider' }];
 const SIZES = [18, 20, 22, 25];
 const VIEW_KEY = 'lexiclear.view.v1';
-const pairKeyOf = p => (p ? `${p.word} / ${p.neighbor}` : '');
 
 function loadView() {
   try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
@@ -56,9 +55,9 @@ function Evidence({ pairs, sessions, practised }) {
         <tbody>{rows.map((s, i) => <tr key={`${s.at}-${i}`}><td>{new Date(s.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td><td className="log__src">{s.source}</td>
           <td className="num">{Math.floor(s.seconds / 60)}:{String(s.seconds % 60).padStart(2, '0')}</td><td className="num">{wpm(s)}</td><td className="num">{s.count} ({missedPct(s).toFixed(1)}%)</td></tr>)}</tbody>
       </table> : <p className="evidence__lede">A timed read is saved in this browser only, after you stop the timer and enter how many words were missed. Nothing is sent anywhere.</p>}
-      <h3 className="evidence__h3"><BadgeCheck size={20} strokeWidth={2.2} aria-hidden="true" />Pairs decoded</h3>
+      <h3 className="evidence__h3"><BadgeCheck size={20} strokeWidth={2.2} aria-hidden="true" />Secure pairs</h3>
       {practised.length ? <ul className="chips">{practised.map(k => <li key={k} className="chip"><Check size={15} strokeWidth={2.6} aria-hidden="true" />{k}</li>)}</ul>
-        : <p className="evidence__lede" style={{ marginTop: 8 }}>Decode a coral word and the pair is listed here, kept in this browser.</p>}
+        : <p className="evidence__lede" style={{ marginTop: 8 }}>A pair is listed here once it has two clean decode rounds that were not back to back: read right, marked Sure before any help, and the changing letters found.</p>}
     </section>
   </div>;
 }
@@ -71,7 +70,6 @@ function App() {
   const [fileError, setFileError] = useState('');
   const [tab, setTab] = useState('library');
   const [attempts, setAttempts] = useState(loadAttempts);
-  const practised = new Set(attempts.map(a => a.pair));
   const [sessions, setSessions] = useState(loadSessions);
   const [prefs, setPrefs] = useState(() => ({ spacing: 'normal', size: 1, ruler: false, glosses: true, ...loadView() }));
   const version = useRef(0);
@@ -83,7 +81,9 @@ function App() {
   const pair = pairs.find(p => p.word === selected) || pairs[0];
   const pairIndex = pair ? pairs.indexOf(pair) : -1;
   const pairKey = pair ? `${pair.word}:${pair.neighbor}` : '';
-  const practisedHere = pairs.filter(p => practised.has(pairKeyOf(p))).length;
+  const states = new Map(pairs.map(p => [pairKeyOf(p), pairState(pairKeyOf(p), attempts)]));
+  const secureHere = pairs.filter(p => states.get(pairKeyOf(p)).state === 'secure').length;
+  const pairStateNow = pair ? states.get(pairKeyOf(pair)) : null;
   useShell();
 
   function setPref(patch) {
@@ -202,7 +202,7 @@ function App() {
       busy={lexical === 'loading' && draft === view.input.text} checked={lexical === 'live' && draft === view.input.text}
       openFile={e => { openFile(e); if (isNarrow()) setMenu(false); }} fileError={fileError} />, sourceSlot)}
 
-    <Kpis words={words} lookedUp={view.result.lookedUp} total={total} pairs={pairs.length} practised={practisedHere} lexical={lexical} title={title} />
+    <Kpis words={words} lookedUp={view.result.lookedUp} total={total} pairs={pairs.length} secure={secureHere} lexical={lexical} title={title} />
 
     <div className="work">
       <div className="work__main">
@@ -234,7 +234,7 @@ function App() {
             </span>
           </div>
           <div className={`sheet__text${prefs.ruler ? ' has-ruler' : ''}`} id="result" data-result ref={textHost} data-reflow tabIndex={prefs.ruler ? 0 : undefined} style={textStyle} aria-label={prefs.ruler ? 'Passage analysis. Move the pointer or use the up and down arrows to move the line focus.' : 'Passage analysis'}>
-            <PassageText key={`${view.revision}:${view.result.lookedUp}`} result={view.result} pair={pair} practised={practised} glosses={prefs.glosses} onSelect={select} />
+            <PassageText key={`${view.revision}:${view.result.lookedUp}`} result={view.result} pair={pair} states={states} glosses={prefs.glosses} onSelect={select} />
             <footer className="folio">
               <span><MousePointerClick size={17} strokeWidth={2} aria-hidden="true" />Coral underline: a word with a lookalike that sounds different. Select one to compare it.</span>
               <span><Copyright size={16} strokeWidth={2} aria-hidden="true" />{view.input.live ? 'Text: Wikipedia, CC BY-SA 4.0' : view.input.id ? 'Text: public domain' : 'Text: your own'}</span>
@@ -242,17 +242,19 @@ function App() {
             <Ruler on={prefs.ruler} host={textHost} />
           </div>
         </article>
-        <Ranked pairs={pairs} pair={pair} practised={practised} onSelect={select} keyOf={pairKeyOf} />
+        <Ranked pairs={pairs} pair={pair} states={states} onSelect={select} keyOf={pairKeyOf} />
       </div>
 
       <div className="work__side">
-        <Inspector pair={pair} index={pairIndex} count={pairs.length} onStep={step} practised={pair ? practised.has(pairKeyOf(pair)) : false} />
-        <Decode key={`${view.revision}:${pairKey}`} pair={pair} text={view.result.text} onSave={saveAttempt} onNext={() => step(1)} />
+        <Inspector pair={pair} index={pairIndex} count={pairs.length} onStep={step} state={pairStateNow?.state} />
+        <Decode key={`${view.revision}:${pairKey}`} pair={pair} text={view.result.text} onSave={saveAttempt}
+          status={pairStateNow ? `${STATE_LABEL[pairStateNow.state]}. ${pairStateNow.note}` : ''}
+          onNext={() => { const n = nextPair(pairs, pair, attempts); if (n) select(n.word); }} />
       </div>
       <ReadingLog key={view.revision} source={view.input.source} words={words} sessions={sessions} onSave={saveSession} />
     </div>
     <p className="sr-only" role="status">{lookupText}</p>
-    {evidenceSlot && createPortal(<Evidence pairs={pairs} sessions={sessions} practised={[...practised]} />, evidenceSlot)}
+    {evidenceSlot && createPortal(<Evidence pairs={pairs} sessions={sessions} practised={pairs.filter(p => states.get(pairKeyOf(p)).state === 'secure').map(pairKeyOf)} />, evidenceSlot)}
   </>;
 }
 

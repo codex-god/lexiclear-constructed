@@ -3,7 +3,7 @@
 // the rest, gliding from line to line with the pointer or the arrow keys.
 import React, { useEffect, useMemo, useState } from 'react';
 
-export function PassageText({ result, pair, practised, glosses, onSelect }) {
+export function PassageText({ result, pair, states, glosses, onSelect }) {
   const rank = useMemo(() => new Map(result.pairs.map((p, i) => [p.word, i])), [result.pairs]);
   const seen = new Set();
   let prev = 0;
@@ -14,12 +14,13 @@ export function PassageText({ result, pair, practised, glosses, onSelect }) {
     const r = rank.get(t.word);
     const p = result.pairs[r];
     const on = pair?.word === t.word;
-    const done = practised.has(`${p.word} / ${p.neighbor}`);
+    const st = states.get(`${p.word} / ${p.neighbor}`)?.state;
+    const done = st === 'secure';
     const first = !seen.has(t.word);
     seen.add(t.word);
-    return [gap, <button className={`passage-word${on ? ' is-on' : ''}${done ? ' is-done' : ''}`} key={t.at} type="button" aria-pressed={on}
+    return [gap, <button className={`passage-word${on ? ' is-on' : ''}${done ? ' is-done' : ''}${st === 'learning' ? ' is-learning' : ''}`} key={t.at} type="button" aria-pressed={on}
       style={{ '--d': `${320 + r * 120 + (first ? 0 : 60)}ms` }}
-      aria-label={`${t.text}: looks like ${p.neighbor}. Compare the two words.`} onClick={() => onSelect(t.word)}>
+      aria-label={`${t.text}: looks like ${p.neighbor}${done ? ', secure' : st === 'learning' ? ', learning' : ''}. Decode it.`} onClick={() => onSelect(t.word)}>
       {glosses && <span className="gloss" aria-hidden="true">{p.neighbor}</span>}
       {t.text}
     </button>];
