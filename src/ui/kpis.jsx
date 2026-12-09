@@ -34,6 +34,6 @@ export function Kpis({ words, lookedUp, total, pairs, secure, lexical, title }) 
     <Kpi i={0} tone="brand" icon={WholeWord} label="Words" value={words} foot={<>in this passage</>} />
     <Kpi i={1} tone="sounds" icon={SearchCheck} label="Looked up" value={lookedUp} of={total || null} loading={lexical === 'loading'} foot={lookFoot} progress={total ? lookedUp / total : null} />
     <Kpi i={2} tone="letters" icon={ScanEye} label="Lookalikes" value={pairs} foot={<>marked in coral</>} />
-    <Kpi i={3} tone="ok" icon={CircleCheckBig} label="Secure" value={secure} of={pairs} foot={<><ShieldCheck size={16} aria-hidden="true" />by evidence, not ticks</>} progress={pairs ? secure / pairs : 0} />
+    <Kpi i={3} tone="ok" icon={CircleCheckBig} label="Secure" value={secure} of={pairs} foot={<><ShieldCheck size={16} aria-hidden="true" />by evidence</>} progress={pairs ? secure / pairs : 0} />
   </Part>;
 }

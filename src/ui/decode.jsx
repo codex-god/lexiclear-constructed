@@ -7,7 +7,7 @@
 //   4. Meaning check, only once the decoding is settled: the real passage sentence and the same sentence with the
 //      lookalike swapped in. The learner picks the one that makes sense, then taps the letters that made the difference.
 // Everything runs in the browser. Every step is saved as process data.
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScanText, Eye, Timer, ThumbsUp, CircleHelp, Map as MapIcon, Volume2, BookOpenCheck, Pointer, ArrowRight, Check, X, RotateCcw } from 'lucide-react';
 import { soundMap, differences, sentencePair, LABEL, short } from './soundmap.js';
 import { bare } from './align.js';
@@ -50,12 +50,16 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
   const [tapped, setTapped] = useState(() => new Set());
   const [saved, setSaved] = useState(null);
   const shownAt = useRef(0);
+  // While the read is cold, the rest of the page stops showing the answer: the Compare card, the ranked list and the
+  // small lookalike labels over the passage are blurred until the learner has said what they read.
+  const cold = step === 'reading' || step === 'confidence' || step === 'report';
+  useEffect(() => { document.body.classList.toggle('is-cold', cold); return () => document.body.classList.remove('is-cold'); }, [cold]);
 
   const head = <header className="card__head">
     <span className="tile tile--ok"><ScanText size={22} strokeWidth={2} aria-hidden="true" /></span>
     <div className="card__titles">
       <h2 id="decode-title" className="card__title">Decode it</h2>
-      <p className="card__sub">{pair ? <>Read the word before any help{status ? <> · <span className="t-ink">{status}</span></> : null}</> : 'Choose a passage with a coral word'}</p>
+      <p className="card__sub">{pair ? (status || 'Read the word before any help') : 'Choose a passage with a coral word'}</p>
     </div>
   </header>;
   if (!pair) return <section className="card decode" id="decode" aria-labelledby="decode-title">{head}

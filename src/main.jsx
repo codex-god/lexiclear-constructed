@@ -124,6 +124,10 @@ function App() {
   }
 
   function select(word) { interacted.current = true; setSelected(word); }
+  function pickWord(word) {
+    select(word);
+    if (isNarrow()) setTimeout(() => document.getElementById('decode')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  }
   function step(d) { if (pairs.length) select(pairs[(pairIndex + d + pairs.length) % pairs.length].word); }
   function saveAttempt(a) {
     const next = [...attempts, { ...a, visit: VISIT, source: view.input.source }];
@@ -204,9 +208,10 @@ function App() {
             </span>
           </div>
           <div className={`sheet__text${prefs.ruler ? ' has-ruler' : ''}`} id="result" data-result ref={textHost} data-reflow tabIndex={prefs.ruler ? 0 : undefined} style={textStyle} aria-label={prefs.ruler ? 'Passage analysis. Move the pointer or use the up and down arrows to move the line focus.' : 'Passage analysis'}>
-            <PassageText key={`${view.revision}:${view.result.lookedUp}`} result={view.result} pair={pair} states={states} glosses={prefs.glosses} onSelect={select} />
+            {pairs.length > 0 && <p className="cue-start"><MousePointerClick size={18} strokeWidth={2.2} aria-hidden="true" />Tap a coral word to decode it</p>}
+            <PassageText key={`${view.revision}:${view.result.lookedUp}`} result={view.result} pair={pair} states={states} glosses={prefs.glosses} onSelect={pickWord} />
             <footer className="folio">
-              <span><MousePointerClick size={17} strokeWidth={2} aria-hidden="true" />Coral underline: a word with a lookalike that sounds different. Select one to compare it.</span>
+              <span><MousePointerClick size={17} strokeWidth={2} aria-hidden="true" />Coral underline: a word that looks like another word but sounds different. Amber is Learning, green is Secure.</span>
               <span><Copyright size={16} strokeWidth={2} aria-hidden="true" />{view.input.live ? 'Text: Wikipedia, CC BY-SA 4.0' : view.input.id ? 'Text: public domain' : 'Text: your own'}</span>
             </footer>
             <Ruler on={prefs.ruler} host={textHost} />
@@ -216,10 +221,10 @@ function App() {
       </div>
 
       <div className="work__side">
-        <Inspector pair={pair} index={pairIndex} count={pairs.length} onStep={step} state={pairStateNow?.state} />
         <Decode key={`${view.revision}:${pairKey}`} pair={pair} text={view.result.text} onSave={saveAttempt}
-          status={pairStateNow ? `${STATE_LABEL[pairStateNow.state]}. ${pairStateNow.note}` : ''}
+          status={!pairStateNow ? '' : pairStateNow.state === 'new' ? `“${pair.word}” is new: read it before any help` : `${STATE_LABEL[pairStateNow.state]}. ${pairStateNow.note}`}
           onNext={() => { const n = nextPair(pairs, pair, attempts); if (n) select(n.word); }} />
+        <Inspector pair={pair} index={pairIndex} count={pairs.length} onStep={step} state={pairStateNow?.state} />
       </div>
       <ReadingLog key={view.revision} source={view.input.source} words={words} sessions={sessions} onSave={saveSession} />
     </div>
