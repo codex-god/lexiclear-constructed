@@ -143,7 +143,7 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
       {step === 'letters' && <div className="decode__q">
         {rec.meaning && <p className={`verdict ${rec.meaning === 'right' ? 'verdict--ok' : 'verdict--fix'}`}>{rec.meaning === 'right' ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
           <span className="verdict__msg">{rec.meaning === 'right' ? 'Yes, that is the sentence from the passage.' : <>The passage says “{sentences.real}”</>}</span></p>}
-        <p className="decode__ask"><Pointer size={19} aria-hidden="true" />Tap the letters in <b>{tapWord}</b> that make it a different word from <b>{tapOther ? pair.word : pair.neighbor}</b>.</p>
+        <p className="decode__ask"><Pointer size={19} aria-hidden="true" /><span>Tap the letters in <b>{tapWord}</b> that make it a different word from <b>{tapOther ? pair.word : pair.neighbor}</b>.</span></p>
         <div className="taps" role="group" aria-label={`Letters of ${tapWord}`}>
           {[...tapWord].map((ch, i) => <button key={i} type="button" className="tap" aria-pressed={tapped.has(i)} onClick={() => toggle(i)}>{ch}</button>)}
         </div>
