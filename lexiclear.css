@@ -432,44 +432,12 @@ button { font: inherit; color: inherit; }
 .practice__say svg { color: var(--brand); margin-top: 3px; }
 .practice__say b { color: var(--ink); font-weight: 700; }
 .practice__say b.t-letters, .card__sub b.t-letters { color: var(--letters-ink); }
-.practice__row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 18px; align-items: center; }
-.grade { position: relative; display: grid; justify-items: center; gap: 6px; }
-.grade__label { display: inline-flex; align-items: center; gap: 6px; font: 600 15px/1 var(--sans); color: var(--muted); }
-.grade__dial [role="slider"] span[id] { display: none; }
-.grade__dial [role="slider"] > div:first-child { display: none; }
-.grade__dial [role="slider"] { border-color: var(--line) !important; box-shadow: 0 1px 2px rgba(17, 20, 45, .08), 0 12px 26px -14px rgba(52, 36, 160, .5) !important; background: #fff !important; }
-.grade__dial line.stroke-orange-600 { stroke: var(--brand) !important; stroke-width: 3 !important; }
-.grade__dial line.stroke-zinc-900 { stroke: var(--ink) !important; }
-.grade__dial line.stroke-zinc-300 { stroke: #d5d8e6 !important; }
-.grade__dial [role="slider"] > div:last-child { font-family: var(--display); }
-.grade__dial .text-\[11px\] { font-size: 13px !important; color: var(--muted) !important; }
-.practice__actions { display: grid; gap: 10px; align-content: center; min-width: 0; }
-.practice__actions > [data-part] { width: 100%; }
-.practice__fine { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
-.practice__fine svg { color: var(--brand); margin-top: 2px; }
-.hold button { width: 100%; min-width: 0 !important; height: 50px !important; border-radius: 15px !important; border: 0 !important; background: var(--grad-btn) !important; color: #fff !important; font: 600 16px/1 var(--sans) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 24px -12px rgba(91, 60, 245, .85) !important; transition: transform .2s var(--spring), filter .2s !important; }
-.hold button:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.hold button svg { width: 18px !important; height: 18px !important; }
-.hold button > span[style] { background: rgba(255, 255, 255, .22) !important; }
-.hold button[data-complete] { background: var(--ok) !important; }
 .practice__pair { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-2); }
 .practice__pair > [data-part] { width: auto !important; flex: none; }
-.cue .text-sm { font-size: 15.5px !important; }
-.cue button { font-family: var(--sans); }
-.cue svg { width: 17px; height: 17px; }
 .practice-check button { height: 40px !important; border-radius: 999px !important; font: 500 15.5px/1 var(--sans) !important; padding: 0 !important; border-color: var(--line) !important; transition: transform .2s var(--spring) !important; }
 .practice-check button:hover { transform: translateY(-1px); }
 .practice-check .stroke-zinc-900 { stroke: var(--brand) !important; }
 .practice-done { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 15px; border-radius: 999px; background: var(--ok-wash); color: var(--ok-ink); font: 600 15.5px/1 var(--sans); animation: pop-in .45s var(--spring) both; }
-.practice-cue { display: flex; gap: 12px; margin: 14px 0 0; padding: 13px 15px; border-radius: 15px; background: var(--brand-wash); font-size: 16.5px; line-height: 1.5; color: var(--ink); animation: fade-up .45s var(--ease) both; }
-.practice-cue svg { color: var(--brand-ink); margin-top: 3px; }
-.practice-cue b { display: block; font: 600 15px/1.2 var(--sans); color: var(--brand-ink); margin-bottom: 2px; }
-.drill-sheet { margin-top: 14px; padding: 15px 16px 16px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); animation: fade-up .45s var(--ease) both; }
-.drill-sheet__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-.drill-sheet__head span { display: inline-flex; align-items: center; gap: 8px; font: 600 15.5px/1.2 var(--sans); color: var(--brand-ink); }
-.drill-sheet p { margin: 0; font-size: 17px; line-height: 1.6; }
-.drill-sheet__wait { color: var(--muted); }
 .linkbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: 600 15px/1 var(--sans); color: var(--ink-2); cursor: pointer; transition: transform .2s var(--spring), border-color .2s; }
 .linkbtn:hover { transform: translateY(-1px); border-color: #cbcfe0; }
 .empty-note { margin: 0; padding: 0 20px 20px; font-size: 16.5px; line-height: 1.5; color: var(--muted); }
@@ -566,8 +534,6 @@ button { font: inherit; color: inherit; }
   .board { --who: 84px; margin: 0 14px; padding: 14px 14px; }
   .dial { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
   .dial__rings { transform: scale(.94); transform-origin: left center; }
-  .practice__row { grid-template-columns: 1fr; justify-items: start; }
-  .practice__actions { width: 100%; }
   .rank { grid-template-columns: 36px minmax(130px, 190px) minmax(0, 1fr) auto; gap: 12px; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step:nth-child(odd)::before { display: none; }
@@ -650,11 +616,4 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::after, *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-}
-@media print {
-  .side, .top, .kpis, .work__main, .compare, .practice > .card__head, .practice__say, .practice__row, .practice__pair, .practice-cue, .method, .evidence, .credits, .linkbtn { display: none !important; }
-  .shell, .work { display: block; }
-  .page, .top { padding: 0; }
-  .card { box-shadow: none; border: 0; animation: none; }
-  .drill-sheet { background: none; box-shadow: none; font-size: 16pt; }
 }

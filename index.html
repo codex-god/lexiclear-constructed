@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="app.bundle.css">
   <link rel="stylesheet" href="lexiclear.css">
   <script src="antilag.js" defer></script>
-  <script src="relay.js" defer></script>
   <script src="app.bundle.js" defer></script>
 </head>
 <body>
@@ -85,7 +84,7 @@
             <h2 id="method-title">How a lookalike is found</h2>
           </div>
         </div>
-        <p class="method__body">We send up to 45 individual passage words to the <a href="https://www.datamuse.com/api/">Datamuse API</a> for spelling neighbors and word frequencies. The API also returns pronunciations in <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a> notation. We use Damerau-Levenshtein spelling edits, including adjacent swaps, to find close spellings. We skip lookalikes used less than once per million words, compare sounds without stress marks, and rank pairs higher when their sounds differ more or the lookalike is more common. We fall back to included dictionary entries. The ranking guides practice, not reading assessment. When you request a drill, we send only the chosen pair and grade to <a href="https://www.anthropic.com/claude">Claude</a> for practice sentences. We save practice marks and timed reading logs on this device.</p>
+        <p class="method__body">We send up to 45 individual passage words to the <a href="https://www.datamuse.com/api/">Datamuse API</a> for spelling neighbors and word frequencies. The API also returns pronunciations in <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a> notation. We use Damerau-Levenshtein spelling edits, including adjacent swaps, to find close spellings. We skip lookalikes used less than once per million words, compare sounds without stress marks, and rank pairs higher when their sounds differ more or the lookalike is more common. We fall back to included dictionary entries. The ranking guides practice, not reading assessment. We save practice marks and timed reading logs on this device.</p>
         <ol class="steps" aria-label="The steps, in order">
           <li class="step"><span class="step__icon"><svg class="i i-search-check" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 11 2 2 4-4"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><b>Look up</b><span>Up to 45 passage words are looked up with the Datamuse API.</span></li>
           <li class="step"><span class="step__icon step__icon--letters"><svg class="i i-spell-check" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 15-5.5 5.5L12 18"/><path d="m4 16 6-12 5.115 10.23"/><path d="M6 12h8"/></svg></span><b>Match spellings</b><span>Damerau-Levenshtein edits, adjacent swaps included, find close spellings.</span></li>
@@ -113,9 +112,6 @@
               <li>21st.dev: awm-ns-tabs-carriage (Tabs Carriage by nikolas-sapa)</li>
               <li>21st.dev: awm-ns-tree-root-trace (Tree Root Trace by nikolas-sapa)</li>
               <li>21st.dev: an3-status-button (Status Button by harimanok_, Animata)</li>
-              <li>21st.dev: detent-dial (Detent Dial by Kokonut UI)</li>
-              <li>21st.dev: pk3-kokonut-hold-button (Hold Button by Kokonut UI)</li>
-              <li>21st.dev: morph-popover (Morph Popover by Kokonut UI)</li>
               <li>21st.dev: pk3-kokonut-undo-button (Undo Button by Kokonut UI)</li>
               <li>21st.dev: status-island (Status Island by Kokonut UI)</li>
             </ul>
@@ -132,7 +128,6 @@
               <li>Pronunciations and frequencies: <a href="https://www.datamuse.com/api/">Datamuse API</a>; ARPABET notation from the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a></li>
               <li>Opening passage: <a href="https://en.wikipedia.org/wiki/Photosynthesis">Wikipedia, Photosynthesis</a>, CC BY-SA 4.0</li>
               <li>Library passages: Charles Darwin and Jane Austen from <a href="https://www.gutenberg.org/">Project Gutenberg</a>; the Declaration of Independence from the <a href="https://www.archives.gov/founding-docs/declaration-transcript">National Archives</a></li>
-              <li>Practice drills are written on request by <a href="https://www.anthropic.com/claude">Claude</a></li>
             </ul>
           </div>
         </div>
