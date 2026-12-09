@@ -100,6 +100,23 @@ export function changed(a, b) {
   while (end < Math.min(a.length, b.length) - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
   return [a, b].map(seq => [seq.slice(0, start), seq.slice(start, seq.length - end), seq.slice(seq.length - end)]);
 }
+// A coral word should be a decoding confusion, not two forms of one word. Pairs that only differ by an inflection or a
+// derivation ending (release / releases, algae / algal, know / known, single / singly) are dropped. Endings that also change how a vowel
+// is read (hat / hate, fin / find) are left in on purpose.
+const STRIP = ['ing', 'ed', 'es', 'er', 'ly', 'al', 'ae', 's'];
+const stem = w => { for (const s of STRIP) if (w.length - s.length >= 3 && w.endsWith(s)) return w.slice(0, -s.length); return w; };
+const ENDINGS = new Set(['', 's', 'es', 'ed', 'ing', 'er', 'ly', 'al', 'ae', 'y']);
+export function sameStem(a, b) {
+  if (stem(a) === stem(b)) return true;
+  let i = 0;
+  while (i < Math.min(a.length, b.length) && a[i] === b[i]) i++;
+  if (i < 3) return false;
+  const base = a.slice(0, i);
+  const ok = r => ENDINGS.has(r) || (r === 'd' && base.endsWith('e')) || (r === 'n' && /[we]$/.test(base));
+  const ra = a.slice(i), rb = b.slice(i);
+  if (base.endsWith('l') && [ra, rb].sort().join() === 'e,y') return true; // single / singly, gentle / gently
+  return ok(ra) && ok(rb);
+}
 export function compute(input, lookups = {}) {
   const text = input.text;
   const tokens = tokenize(text);
@@ -116,6 +133,7 @@ export function compute(input, lookups = {}) {
       if (entry.frequency != null && entry.frequency < MIN_NEIGHBOR_FREQUENCY) continue;
       const edit = spelling(word, neighbor);
       if (!edit) continue;
+      if (sameStem(word, neighbor)) continue;
       const delta = distance(targetSounds, withoutStress(entry.phones));
       if (!delta) continue;
       const divergence = delta / Math.max(target.phones.length, entry.phones.length);
