@@ -59,8 +59,9 @@ export function Decode({ pair, text, onSave, onNext, nextLabel, status }) {
     setListener(on => { try { localStorage.setItem(LISTENER_KEY, on ? '0' : '1'); } catch { /* kept for this visit */ } return !on; });
   }
   const shownAt = useRef(0);
-  // While the read is cold, the rest of the page stops showing the answer: the Compare card, the ranked list and the
-  // small lookalike labels over the passage are blurred until the learner has said what they read.
+  // While the read is cold, the rest of the page stops showing the answer and the context: the passage itself, the
+  // Compare card, the ranked list and the small lookalike labels are blurred until the learner has said what they read,
+  // so the word cannot be guessed from the sentence around it.
   const cold = step === 'reading' || step === 'confidence' || step === 'report';
   useEffect(() => { document.body.classList.toggle('is-cold', cold); return () => document.body.classList.remove('is-cold'); }, [cold]);
   // During the meaning check the passage itself is hidden too, so the sentence has to be judged on sense, not found by
