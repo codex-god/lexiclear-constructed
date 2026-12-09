@@ -1,12 +1,12 @@
-// The passage chooser in the sidebar: the library (the Wikipedia passage fetched on load and three public-domain
-// texts), a pasted passage, or a plain-text file. The carriage-return tabs switch between the three.
+// The passage chooser in the sidebar: the library (two children's classics first, then three public-domain texts
+// for older readers), a pasted passage, or a plain-text file. The carriage-return tabs switch between the three.
 import React from 'react';
-import { LibraryBig, ClipboardPaste, FileUp, Leaf, Bird, Landmark, BookHeart, FileText, Upload, ScanText } from 'lucide-react';
+import { LibraryBig, ClipboardPaste, FileUp, Leaf, Bird, Landmark, BookHeart, Rabbit, Sprout, FileText, Upload, ScanText } from 'lucide-react';
 import { Part } from '../part_slot.jsx';
 import StatusButton from '../parts/an3-status-button/animata/button/status-button';
 import { CarriageReturn } from '../parts/awm-ns-tabs-carriage/registry/core/tabs-carriage/component';
 
-const ICONS = { 1: Bird, 2: Landmark, 3: BookHeart };
+const ICONS = { 1: Bird, 2: Landmark, 3: BookHeart, 4: Sprout, 5: Rabbit };
 const iconFor = t => (t.live ? Leaf : ICONS[t.id] || FileText);
 // the author and the year, from a source line such as "Charles Darwin, On the Origin of Species, chapter IV (1859)"
 const byline = t => {

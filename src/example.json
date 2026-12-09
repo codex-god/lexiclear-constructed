@@ -1,5 +1,19 @@
 [
   {
+    "id": 4,
+    "title": "The Wind in the Willows",
+    "source": "Kenneth Grahame, The Wind in the Willows, chapter I (1908)",
+    "url": "https://www.gutenberg.org/ebooks/289",
+    "text": "The Mole had been working very hard all the morning, spring-cleaning his little home. First with brooms, then with dusters; then on ladders and steps and chairs, with a brush and a pail of whitewash; till he had dust in his throat and eyes, and splashes of whitewash all over his black fur, and an aching back and weary arms."
+  },
+  {
+    "id": 5,
+    "title": "The Tale of Peter Rabbit",
+    "source": "Beatrix Potter, The Tale of Peter Rabbit (1902)",
+    "url": "https://www.gutenberg.org/ebooks/14838",
+    "text": "Once upon a time there were four little Rabbits, and their names were— Flopsy, Mopsy, Cotton-tail, and Peter. They lived with their Mother in a sand-bank, underneath the root of a very big fir-tree. “Now, my dears,” said old Mrs. Rabbit one morning, “you may go into the fields or down the lane, but don’t go into Mr. McGregor’s garden: your Father had an accident there; he was put in a pie by Mrs. McGregor.”"
+  },
+  {
     "id": 1,
     "title": "Natural selection",
     "source": "Charles Darwin, On the Origin of Species, chapter IV (1859)",

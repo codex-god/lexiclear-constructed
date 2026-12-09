@@ -80,21 +80,6 @@ function App() {
   }
 
   useEffect(() => {
-    const request = new AbortController();
-    const query = new URLSearchParams({ action: 'query', prop: 'extracts', exintro: '1', explaintext: '1', redirects: '1', titles: 'Photosynthesis', format: 'json', origin: '*' });
-    (async () => {
-      try {
-        const response = await fetch('https://en.wikipedia.org/w/api.php?' + query, { signal: request.signal });
-        if (!response.ok) return;
-        const data = await response.json();
-        const article = Object.values(data.query?.pages || {})[0];
-        const text = article?.extract?.split(/\n+/).find(s => s.trim().length > 120)?.trim();
-        if (!text || version.current || interacted.current) return;
-        const input = { text, source: 'Wikipedia, Photosynthesis', url: 'https://en.wikipedia.org/wiki/Photosynthesis', title: 'Photosynthesis', live: true };
-        setDraft(text);
-        await analyze(input);
-      } catch { /* Keep the sourced passage already on screen. */ }
-    })();
     const paste = () => {
       interacted.current = true;
       setTab('paste');
@@ -102,7 +87,8 @@ function App() {
       setTimeout(() => document.getElementById('input')?.focus(), 80);
     };
     window.addEventListener('lexiclear:paste', paste);
-    return () => { request.abort(); controller.current?.abort(); window.removeEventListener('lexiclear:paste', paste); };
+    analyze(texts[0]);
+    return () => { controller.current?.abort(); window.removeEventListener('lexiclear:paste', paste); };
   }, []);
 
   async function openFile(e) {
