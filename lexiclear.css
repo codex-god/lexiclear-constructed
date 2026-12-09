@@ -497,6 +497,22 @@ button { font: inherit; color: inherit; }
 
 /* ---------------------------------------------------------------- under the work area */
 .method { margin: 56px 0 0; padding: 32px 34px 30px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-sm); display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 24px 48px; align-items: start; }
+.plan { margin: 56px 0 0; padding: 32px 34px 30px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-sm); display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 24px 48px; align-items: start; }
+.plan h2 { margin: 6px 0 0; font: 700 30px/1.12 var(--display); letter-spacing: -.025em; color: var(--ink); }
+.plan + .method { margin-top: var(--gap); }
+.plan__intro { display: grid; gap: 14px; }
+.plan__status { margin: 0; padding: 12px 15px; border-radius: 14px; background: var(--amber-wash); color: #7a4700; font-size: 16px; line-height: 1.5; }
+.plan__steps .step__icon { font: 700 15px/1 var(--sans); }
+.plan__table { grid-column: 1 / -1; overflow-x: auto; }
+.plan__measures { width: 100%; margin: 0; min-width: 640px; }
+.plan__measures td { vertical-align: top; line-height: 1.45; color: var(--ink-2); }
+.plan__measures td:first-child { font-weight: 600; color: var(--ink); width: 32%; }
+.plan__measures td:last-child { color: var(--brand-ink); }
+.plan__cols { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.plan__box { padding: 18px 20px; border-radius: 18px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.plan__box h3 { margin: 0 0 10px; font: 600 18px/1.3 var(--sans); color: var(--ink); }
+.plan__box li::marker { color: var(--brand); }
+.plan__box ul { list-style: disc; margin: 0; padding-left: 20px; display: grid; gap: 7px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 .method__head { display: flex; align-items: flex-start; gap: 16px; }
 .kicker { margin: 0; font: 600 15px/1.2 var(--sans); color: var(--brand-ink); }
 .method h2, .credits h2 { margin: 6px 0 0; font: 700 30px/1.12 var(--display); letter-spacing: -.025em; color: var(--ink); }
@@ -625,7 +641,8 @@ button { font: inherit; color: inherit; }
   .work > .timer .timer__body { padding: 2px 20px 20px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .work { grid-template-columns: minmax(0, 1fr); }
-  .method { grid-template-columns: 1fr; }
+  .method, .plan { grid-template-columns: 1fr; }
+  .plan__cols { grid-template-columns: 1fr; }
   .progress__grid { grid-template-columns: 1fr; }
   .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calib { grid-template-columns: 1fr; }
@@ -688,7 +705,8 @@ button { font: inherit; color: inherit; }
   .decode__body { padding: 0 16px 16px; }
   .timer__body { padding: 2px 16px 16px; }
   .timer__stats { margin-left: 0; width: 100%; }
-  .method { padding: 24px 18px; margin-top: 32px; }
+  .method, .plan { padding: 24px 18px; margin-top: 32px; }
+  .plan + .method { margin-top: var(--gap); }
   .method h2 { font-size: 26px; }
   .method__body { font-size: 17px; }
   .steps { grid-template-columns: 1fr; }

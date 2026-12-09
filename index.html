@@ -63,6 +63,7 @@
             <a class="nav__item" href="#decode" data-nav="decode"><svg class="i i-target" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Decode</span></a>
             <a class="nav__item" href="#timed" data-nav="timed"><svg class="i i-timer" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><span>Timed reads</span></a>
             <a class="nav__item" href="#progress" data-nav="progress"><svg class="i i-gauge" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>Progress</span></a>
+            <a class="nav__item" href="#plan" data-nav="plan"><svg class="i i-clipboard-list" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Plan</span></a>
             <a class="nav__item" href="#method" data-nav="method"><svg class="i i-flask-conical" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg><span>Method</span></a>
             <a class="nav__item" href="#credits" data-nav="credits"><svg class="i i-award" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><span>Credits</span></a>
           </div>
@@ -75,6 +76,65 @@
 
     <div class="page">
       <main id="app" data-live></main>
+
+      <section id="progress" class="progress" aria-label="Progress"></section>
+
+      <section id="plan" class="plan" aria-labelledby="plan-title">
+        <div class="method__head">
+          <span class="tile tile--brand"><svg class="i i-clipboard-list" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>
+          <div>
+            <p class="kicker">Plan</p>
+            <h2 id="plan-title">How we will know it works</h2>
+          </div>
+        </div>
+        <div class="plan__intro">
+          <p class="method__body">The question: does decoding a flagged word, sure before any help and with the letters pointed to, carry over to reading that word in a passage the learner has never seen? And does “sure” come to mean “right”? A higher score alone would not answer either, so the pilot below measures how the reading is done.</p>
+          <p class="plan__status"><b>Status:</b> planned, not yet run. No results are reported here, and every target below is a planned threshold.</p>
+        </div>
+
+        <ol class="steps plan__steps" aria-label="Pilot design, four weeks">
+          <li class="step"><span class="step__icon">0</span><b>Baseline, week 0</b><span>Each flagged pair’s first cold read in Decode it is its baseline: time, confidence and the word said. One timed read of a fresh passage gives words correct per minute.</span></li>
+          <li class="step"><span class="step__icon step__icon--letters">1–3</span><b>Practise, weeks 1 to 3</b><span>Each learner is their own comparison. Flagged pairs are split into two matched sets (same letter pattern, similar word frequency). One set is decoded in short sessions; the other is only read in passages.</span></li>
+          <li class="step"><span class="step__icon step__icon--sounds">4</span><b>Test, week 4</b><span>An unseen passage holding words from both sets is read aloud. A teacher marks errors on a paper copy and asks one meaning question for each sentence that holds a target word.</span></li>
+          <li class="step"><span class="step__icon">+</span><b>Transfer</b><span>New pairs that share a letter pattern with practised ones (igh and eigh, ai and ia) are cold-read for the first time, and compared with the week 0 first reads.</span></li>
+        </ol>
+
+        <div class="plan__table">
+          <table class="log plan__measures">
+            <thead><tr><th>Measure</th><th>How it is collected</th><th>Planned target (not yet run)</th></tr></thead>
+            <tbody>
+              <tr><td>Oral-reading errors on target words, unseen passage</td><td>Teacher marks each target word read wrong</td><td>Practised set misread at least a third less often than the unpractised set</td></tr>
+              <tr><td>Comprehension on sentences holding those words</td><td>One meaning question per sentence</td><td>Practised set answered right more often than the unpractised set</td></tr>
+              <tr><td>Words correct per minute</td><td>Timed read: words per minute less words missed</td><td>Higher than the week 0 timed read</td></tr>
+              <tr><td>Calibration gap</td><td>Progress view, Sure versus Not sure reads</td><td>Sure reads wrong in under 1 of 10 rounds by week 3</td></tr>
+              <tr><td>Cold-read time</td><td>Progress view, first round against latest, per pair</td><td>Median time down at least 25% on pairs that end Secure</td></tr>
+              <tr><td>Transfer to unseen pairs</td><td>First cold read of new pairs with a shared letter pattern</td><td>More first reads right and sure than at week 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="plan__cols">
+          <div class="plan__box">
+            <h3>Limitations we know about</h3>
+            <ul>
+              <li>A coral flag is a spelling-and-sound heuristic. It is not a diagnosis of dyslexia or of any reader.</li>
+              <li>Datamuse does not cover every word, and some lookups fail; then only the included dictionary entries are used.</li>
+              <li>“What did you say?” is self-report, not speech recognition. A teacher or partner listening makes it trustworthy.</li>
+              <li>The letter-to-sound map uses common spellings of each sound. Unusual words can be split in a way a phonics teacher would not.</li>
+              <li>A few weeks with a handful of readers can show a direction, not prove an effect.</li>
+            </ul>
+          </div>
+          <div class="plan__box">
+            <h3>Roadmap</h3>
+            <ul>
+              <li>Run the four-week pilot with a tutor and a few volunteer readers, with family consent, and publish what it finds, including a null result.</li>
+              <li>A class view that merges the CSV files learners export, so a teacher sees which letter patterns a group finds hard.</li>
+              <li>Practice lists by letter pattern, built from the pairs a learner misread, for the transfer check.</li>
+              <li>An optional on-device speech check for the cold read, so self-report is no longer the only record.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
       <section id="method" class="method" aria-labelledby="method-title">
         <div class="method__head">
@@ -92,8 +152,6 @@
           <li class="step"><span class="step__icon"><svg class="i i-list-ordered" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/></svg></span><b>Rank pairs</b><span>A bigger sound gap or a more common lookalike ranks higher.</span></li>
         </ol>
       </section>
-
-      <section id="progress" class="progress" aria-label="Progress"></section>
 
       <footer id="credits" class="credits" aria-labelledby="credits-title">
         <div class="credits__head">
